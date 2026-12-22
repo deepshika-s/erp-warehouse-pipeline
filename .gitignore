@@ -1,0 +1,14 @@
+# Data (large; users download it from Kaggle)
+data/raw/*.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Environment and secrets
+.env
+
+# macOS
+.DS_Store
