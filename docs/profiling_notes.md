@@ -36,3 +36,14 @@
 - **One row represents:** one review
 - **Primary key:** review_id
 - **Findings:** 99,224 rows. 58,247 reviews have no comment message, which is expected
+
+## Detection results (raw SAP tables, before staging)
+
+| Error type | Detected by check | Count |
+|---|---|---|
+| Duplicate VBAP rows | vbap_duplicate_rows | 563 |
+| Null MATNR in VBAP | vbap_null_matnr | 226|
+| Goods issue after delivery (LIKP) | likp_goods_issue_after_delivery | 289 |
+| Orphan VGBEL in VBRP | vbrp_orphan_vgbel | 220 |
+
+Recorded before opening the answer key (/tmp/error_log.csv).
