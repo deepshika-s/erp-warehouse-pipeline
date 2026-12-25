@@ -48,6 +48,7 @@ delivered_items = items[items["order_id"].isin(delivered["order_id"])].copy()
 vbak = pd.DataFrame({
     "VBELN": orders["order_id"].map(so_map),
     "ERDAT": orders["order_purchase_timestamp"].dt.strftime(DATE_FMT),
+    "VDATU": orders["order_estimated_delivery_date"].dt.strftime(DATE_FMT),
     "KUNNR": orders["customer_id"].map(cust_map),
     "AUART": "TA",  # standard sales order
     "WAERK": "BRL",
@@ -63,6 +64,7 @@ vbap = pd.DataFrame({
     "NETWR": items["price"],
     "FRACHT": items["freight_value"],
     "WAERK": "BRL",
+    "WERKS": items["seller_id"],  # plant = seller
 })
 
 # Goods issue happens 1 to 3 days after purchase, never after delivery
@@ -129,8 +131,34 @@ idx = vbrp.sample(frac=0.002, random_state=4).index
 vbrp.loc[idx, "VGBEL"] = 9999999999
 log.append(("VBRP", "orphan VGBEL", len(idx)))
 
+# --- Master data -------------------------------------------------------------
+translation = pd.read_csv(RAW / "product_category_name_translation.csv")
+sellers = pd.read_csv(RAW / "olist_sellers_dataset.csv")
+
+kna1 = pd.DataFrame({  # customer master
+    "KUNNR": customers["customer_id"].map(cust_map),
+    "ORT01": customers["customer_city"],
+    "REGIO": customers["customer_state"],
+    "LAND1": "BR",
+})
+
+prod = products.merge(translation, on="product_category_name", how="left")
+mara = pd.DataFrame({  # material master; PRDHA = product hierarchy, used as category
+    "MATNR": prod["product_id"].map(mat_map),
+    "PRDHA": prod["product_category_name_english"].fillna("Unknown"),
+})
+
+t001w = pd.DataFrame({  # plant master (plants stand in for sellers)
+    "WERKS": sellers["seller_id"],
+    "ORT01": sellers["seller_city"],
+    "REGIO": sellers["seller_state"],
+})
+
 # --- Write output -----------------------------------------------------------
-tables = {"VBAK": vbak, "VBAP": vbap, "LIKP": likp, "LIPS": lips, "VBRK": vbrk, "VBRP": vbrp}
+tables = {
+    "VBAK": vbak, "VBAP": vbap, "LIKP": likp, "LIPS": lips,
+    "VBRK": vbrk, "VBRP": vbrp, "KNA1": kna1, "MARA": mara, "T001W": t001w,
+}
 for name, df in tables.items():
     df.to_csv(OUT / f"{name.lower()}.csv", index=False)
     print(f"{name}: {len(df):,} rows")

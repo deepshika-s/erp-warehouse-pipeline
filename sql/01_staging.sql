@@ -1,35 +1,45 @@
 CREATE SCHEMA IF NOT EXISTS staging;
 
-DROP TABLE IF EXISTS staging.orders CASCADE;
-CREATE TABLE staging.orders AS
-SELECT DISTINCT ON (order_id)
-    order_id,
-    customer_id,
-    order_status,
-    order_purchase_timestamp::timestamp           AS order_purchase_timestamp,
-    order_delivered_customer_date::timestamp      AS order_delivered_customer_date,
-    order_estimated_delivery_date::timestamp      AS order_estimated_delivery_date
-FROM raw.orders
-ORDER BY order_id;
+-- Sales order headers: one row per document number
+DROP TABLE IF EXISTS staging.sales_orders CASCADE;
+CREATE TABLE staging.sales_orders AS
+SELECT DISTINCT ON (vbeln)
+    vbeln                            AS order_id,
+    kunnr                            AS customer_id,
+    TO_DATE(erdat, 'YYYYMMDD')       AS purchase_date,
+    TO_DATE(vdatu, 'YYYYMMDD')       AS estimated_delivery_date,
+    gbstk                            AS overall_status
+FROM sap.vbak
+ORDER BY vbeln;
 
-DROP TABLE IF EXISTS staging.order_items CASCADE;
-CREATE TABLE staging.order_items AS
-SELECT
-    order_id,
-    order_item_id,
-    product_id,
-    seller_id,
-    price,
-    freight_value,
-    price + freight_value AS item_revenue
-FROM raw.order_items
-WHERE price IS NOT NULL;
+-- Sales order items: removes duplicate rows, and prefers the row with a material number
+DROP TABLE IF EXISTS staging.sales_items CASCADE;
+CREATE TABLE staging.sales_items AS
+SELECT DISTINCT ON (vbeln, posnr)
+    vbeln                            AS order_id,
+    posnr::int / 10                  AS order_item_id,
+    COALESCE(matnr, 'UNKNOWN')       AS material_id,
+    werks                            AS plant_id,
+    netwr::numeric                   AS price,
+    fracht::numeric                  AS freight_value,
+    netwr::numeric + fracht::numeric AS item_revenue
+FROM sap.vbap
+ORDER BY vbeln, posnr, (matnr IS NULL);
 
-DROP TABLE IF EXISTS staging.products CASCADE;
-CREATE TABLE staging.products AS
+-- Deliveries at item level, linked back to the sales order item (VGBEL/VGPOS)
+DROP TABLE IF EXISTS staging.deliveries CASCADE;
+CREATE TABLE staging.deliveries AS
 SELECT
-    p.product_id,
-    COALESCE(t.product_category_name_english, 'Unknown') AS product_category_name_english
-FROM raw.products p
-LEFT JOIN raw.product_category_name_translation t
-    ON p.product_category_name = t.product_category_name;
+    l.vgbel                          AS order_id,
+    l.vgpos::int / 10                AS order_item_id,
+    l.vbeln                          AS delivery_id,
+    TO_DATE(h.wadat_ist, 'YYYYMMDD') AS goods_issue_date,
+    TO_DATE(h.lfdat, 'YYYYMMDD')     AS delivered_date
+FROM sap.lips l
+JOIN sap.likp h ON l.vbeln = h.vbeln;
+
+-- Materials, with category from the product hierarchy
+DROP TABLE IF EXISTS staging.materials CASCADE;
+CREATE TABLE staging.materials AS
+SELECT matnr AS material_id, COALESCE(prdha, 'Unknown') AS category
+FROM sap.mara;
