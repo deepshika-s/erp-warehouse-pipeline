@@ -12,3 +12,5 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+data/raw/sap/*.csv
