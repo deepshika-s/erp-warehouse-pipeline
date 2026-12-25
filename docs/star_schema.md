@@ -35,6 +35,9 @@ dim_product -- fact_order_items -- dim_seller
              dim_date
 
 ## KPI definitions
-- **Order-to-cash cycle time (days)**: order_delivered_customer_date - order_purchase_timestamp, for delivered orders only.
-- **Revenue by region**: sum(item_revenue), grouped by the customer's state.
-- **On-time delivery rate**: count of delivered orders where order_delivered_customer_date <= order_estimated_delivery_date, divided by the count of delivered orders.
+
+- **Order-to-cash cycle time (days):** order_delivered_customer_date minus order_purchase_timestamp, for delivered orders only.
+  - **Result:** average 12.5587 days, min 0.5334, max 209.6286. The maximum is an outlier, so the average is the headline figure.
+- **Revenue by region:** sum(item_revenue), grouped by the customer's state.
+- **On-time delivery rate:** count of delivered orders where order_delivered_customer_date <= order_estimated_delivery_date, divided by the count of delivered orders.
+  - **Result:** 0.9189 (about 91.9%).
