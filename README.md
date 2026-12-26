@@ -96,3 +96,8 @@ Python (pandas, NumPy, SQLAlchemy), PostgreSQL 16, SQL (CTEs, window functions, 
 - Row-level detection matching (log the keys of injected errors, not only the counts)
 - Airflow orchestration in place of the single script
 - Automated tests run in CI (GitHub Actions)
+
+![KPI results from the warehouse](images/kpi_result1.png)
+![KPI results from the warehouse](images/kpi_result2.png)
+![KPI results from the warehouse](images/kpi_result1.png)
+![Pipeline results from the warehouse](images/pipeline_run_result.png)
