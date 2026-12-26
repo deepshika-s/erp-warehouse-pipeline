@@ -10,7 +10,7 @@ import pandas as pd
 RAW = Path("data/raw")
 OUT = Path("data/raw/sap")
 OUT.mkdir(parents=True, exist_ok=True)
-rng = np.random.default_rng(42)  # fixed seed: the same errors appear on every run
+rng = np.random.default_rng(2026)  # fixed seed: the same errors appear on every run
 
 DATE_FMT = "%Y%m%d"  # SAP stores dates as YYYYMMDD strings
 
@@ -110,17 +110,17 @@ vbrp = pd.DataFrame({
 log = []
 
 # 1. Duplicate item rows in VBAP (about 0.5%)
-dups = vbap.sample(frac=0.005, random_state=1)
+dups = vbap.sample(frac=0.005, random_state=11)
 vbap = pd.concat([vbap, dups], ignore_index=True)
 log.append(("VBAP", "duplicate rows", len(dups)))
 
 # 2. Missing material numbers in VBAP (about 0.2%)
-idx = vbap.sample(frac=0.002, random_state=2).index
+idx = vbap.sample(frac=0.002, random_state=12).index
 vbap.loc[idx, "MATNR"] = None
 log.append(("VBAP", "null MATNR", len(idx)))
 
 # 3. Goods issued two days after delivery in LIKP (about 0.3%): impossible sequence
-idx = likp.sample(frac=0.003, random_state=3).index
+idx = likp.sample(frac=0.003, random_state=13).index
 likp.loc[idx, "WADAT_IST"] = (
     pd.to_datetime(likp.loc[idx, "LFDAT"], format=DATE_FMT) + pd.Timedelta(days=2)
 ).dt.strftime(DATE_FMT)
@@ -164,6 +164,6 @@ for name, df in tables.items():
     print(f"{name}: {len(df):,} rows")
 
 pd.DataFrame(log, columns=["table", "error", "rows_affected"]).to_csv(
-    OUT / "error_log.csv", index=False
+    "/tmp/error_log.csv", index=False
 )
-print("Injected errors written to data/raw/sap/error_log.csv")
+print("Injected errors written to /tmp/error_log.csv")
