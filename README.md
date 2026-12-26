@@ -41,9 +41,10 @@ See `docs/star_schema.md` for the full design and KPI definitions.
 
 | KPI | Result |
 |---|---|
-| Order-to-cash cycle time | average 12.5587 days (min 0.5334, max 209.6286) |
-| On-time delivery rate | 0.9189 |
+| Order-to-cash cycle time | average 12.4968 days (min 0.0000, max 210.0000) |
+| On-time delivery rate | 0.9323 |
 | Revenue by state | top five: SP, RJ, MG, RS, PR |
+Values are measured on the SAP-style pipeline. SAP dates have no time of day, so cycle times are whole days (the minimum is 0.0000 for same-day deliveries).
 
 Each KPI is a SQL view in `sql/05_kpis.sql`, so the definitions and the code can't drift apart.
 
