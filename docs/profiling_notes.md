@@ -47,3 +47,16 @@
 | Orphan VGBEL in VBRP | vbrp_orphan_vgbel | 220 |
 
 Recorded before opening the answer key (/tmp/error_log.csv).
+
+## Detection results (raw SAP tables, before staging)
+
+| Error type | Detected by check | Count |
+|---|---|---|
+| Duplicate VBAP rows | vbap_duplicate_rows | 563 |
+| Null MATNR in VBAP | vbap_null_matnr | 226 |
+| Goods issue after delivery (LIKP) | likp_goods_issue_after_delivery | 289 |
+| Orphan VGBEL in VBRP | vbrp_orphan_vgbel | 220 |
+
+Recorded before opening the answer key (/tmp/error_log.csv).
+
+**Result:** all four injected error types were detected by checks written before the answer key was opened. Counts match exactly (563, 226, 289, 220). Matching is by count; row-level matching is not yet verified.
